@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>App Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  :root{
+    --bg:#F6F6F8;
+    --surface:#FFFFFF;
+    --surface-soft:#FAFAFC;
+    --border:#EFEFF3;
+    --ink:#17181D;
+    --ink-soft:#8A8D99;
+    --ink-faint:#C3C5CE;
+    --accent:#FF6A3D;
+    --accent-2:#FF8A5B;
+    --accent-soft:#FFF1EA;
+    --accent-ink:#FFFFFF;
+    --danger:#EF4444;
+    --danger-bg:#FDECEC;
+    --radius-lg:26px;
+    --radius-md:16px;
+    --shadow:0 12px 30px -14px rgba(23,24,29,.16);
+  }
+  [data-theme="dark"]{
+    --bg:#111214;
+    --surface:#1B1C21;
+    --surface-soft:#212227;
+    --border:#2A2B31;
+    --ink:#F2F2F4;
+    --ink-soft:#9A9CA6;
+    --ink-faint:#565862;
+    --accent:#FF7A4E;
+    --accent-2:#FF9A70;
+    --accent-soft:#2B1D16;
+    --accent-ink:#1A0E08;
+    --danger:#FF6B6B;
+    --danger-bg:#3A1E1E;
+    --shadow:0 14px 34px -14px rgba(0,0,0,.6);
+  }
+  html,body{ min-height:100%; }
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    transition:background-color .2s, color .2s;
+  }
+  .wrap{ max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ===== header ===== */
+  header{
+    background:var(--bg); padding:18px 18px 6px;
+  }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .app-title{ font-size:22px; font-weight:800; letter-spacing:-0.01em; }
+  .app-sub{ font-size:12.5px; color:var(--ink-faint); margin-top:1px; }
+  .topbar-actions{ display:flex; gap:8px; flex-shrink:0; }
+  .icon-btn{
+    width:38px; height:38px; border-radius:12px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink-soft); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:background .12s,color .12s;
+  }
+  .icon-btn:hover{ background:var(--accent-soft); color:var(--accent); }
+  .icon-btn svg{ width:18px; height:18px; }
+  .ti-sun{ display:flex; } .ti-moon{ display:none; }
+  [data-theme="dark"] .ti-sun{ display:none; } [data-theme="dark"] .ti-moon{ display:flex; }
+
+  /* ===== hero (greeting + overview + analytics teaser) ===== */
+  .hero-greet-row{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .hero-avatar{
+    width:42px; height:42px; border-radius:50%; flex-shrink:0;
+    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-greet-text{ flex:1; min-width:0; }
+  .hero-hi{ font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hero-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:1px; }
+  .hero-heading{ font-size:23px; font-weight:800; letter-spacing:-0.01em; line-height:1.25; }
+  #app-count-sub{ margin-bottom:2px; }
+
+  .hero-stat-card{
+    display:flex; flex-direction:column; gap:10px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:14px 14px 13px; margin:14px 0 12px; box-shadow:var(--shadow);
+  }
+  .hsc-top{ display:flex; align-items:center; gap:12px; }
+  .hsc-icon{
+    width:44px; height:44px; border-radius:14px; flex-shrink:0;
+    background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hsc-icon svg{ width:20px; height:20px; }
+  .hsc-main{ flex:1; min-width:0; }
+  .hsc-title{ font-size:13.5px; font-weight:700; }
+  .hsc-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hsc-actions{ display:flex; gap:6px; flex-shrink:0; }
+  .hsc-action{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0; border:none; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink);
+    display:flex; align-items:center; justify-content:center; transition:opacity .12s;
+  }
+  .hsc-action:hover{ opacity:.88; }
+  .hsc-action svg{ width:15px; height:15px; }
+  .hsc-action.secondary{ background:var(--surface-soft); color:var(--ink-soft); border:1px solid var(--border); }
+  .hsc-action.secondary:hover{ color:var(--accent); border-color:var(--accent); }
+  .hsc-top3{ display:flex; gap:6px; }
+  .hsc-mini{ flex:1; height:5px; border-radius:4px; background:var(--surface-soft); overflow:hidden; }
+  .hsc-mini-fill{ height:100%; background:var(--accent); border-radius:4px; }
+  .hsc-empty{ font-size:11.5px; color:var(--ink-faint); line-height:1.5; }
+  .hero .sort-row{ padding:0; margin:0 0 2px; }
+
+  .search-wrap{ position:relative; margin-bottom:6px; }
+  .search-wrap svg{ position:absolute; left:15px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--ink-faint); pointer-events:none; z-index:1; }
+  .search-wrap input[type=text]{
+    width:100%; padding:11px 14px 11px 46px; border-radius:var(--radius-md); border:1px solid var(--border);
+    background:var(--surface); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; line-height:1.3; outline:none;
+    transition:border-color .15s;
+  }
+  .search-wrap input[type=text]:focus{ border-color:var(--accent); }
+  .search-wrap input[type=text]::placeholder{ color:var(--ink-faint); }
+
+  .sort-row{ display:flex; gap:7px; padding:2px 18px 10px; overflow-x:auto; scrollbar-width:none; }
+  .sort-row::-webkit-scrollbar{ display:none; }
+  .sort-chip{
+    flex-shrink:0; padding:6px 13px; border-radius:20px; border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); font-family:'Inter',sans-serif; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;
+    transition:all .12s;
+  }
+  .sort-chip.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+  main{ flex:1; padding:14px 18px 40px; }
+
+  .empty-state{ text-align:center; padding:3.5rem 1rem; color:var(--ink-faint); }
+  .empty-state svg{ width:40px; height:40px; margin-bottom:12px; opacity:.55; }
+  .empty-state p{ font-size:13.5px; line-height:1.6; }
+
+  /* ===== home-screen grid ===== */
+  .home-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px 10px;
+  }
+  @media (max-width:380px){ .home-grid{ grid-template-columns:repeat(3,1fr); } }
+  .home-tile{
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    cursor:pointer; position:relative; -webkit-tap-highlight-color:transparent;
+  }
+  .icon-box{
+    width:100%; aspect-ratio:1/1; border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+    transition:transform .12s;
+    border:3px solid rgba(255,255,255,.92);
+  }
+  .home-tile:active .icon-box{ transform:scale(.94); }
+  .icon-box svg{ width:46%; height:46%; color:#fff; }
+  .icon-box img{ width:100%; height:100%; object-fit:cover; }
+  .tile-label{
+    font-size:11.5px; font-weight:600; color:var(--ink); text-align:center; line-height:1.3;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  .tile-kebab-btn{
+    position:absolute; top:8px; right:5px; z-index:3;
+    width:28px; height:28px; border-radius:50%; border:none;
+    background:transparent;
+    color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:opacity .12s; opacity:.95;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));
+  }
+  .tile-kebab-btn:hover{ opacity:1; }
+  .tile-kebab-btn svg{ width:20px; height:20px; }
+  .tile-menu{
+    display:none; flex-direction:column; gap:2px;
+    position:fixed; min-width:172px;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:6px; box-shadow:0 10px 26px rgba(0,0,0,.25); z-index:350;
+  }
+  .tile-menu.open{ display:flex; }
+  .tile-menu-item{
+    display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:9px;
+    background:none; border:none; color:var(--ink); font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600;
+    cursor:pointer; text-align:left; width:100%; transition:background .12s;
+  }
+  .tile-menu-item:hover{ background:var(--surface-soft); }
+  .tile-menu-item svg{ width:14px; height:14px; flex-shrink:0; color:var(--ink-soft); }
+  .tile-menu-item.pinned{ color:var(--accent); }
+  .tile-menu-item.pinned svg{ color:var(--accent); }
+  .tile-menu-item.danger{ color:var(--danger); }
+  .tile-menu-item.danger svg{ color:var(--danger); }
+  .tile-menu-divider{ height:1px; background:var(--border); margin:4px 2px; }
+  .pin-badge{
+    position:absolute; top:-4px; left:-4px; width:20px; height:20px; border-radius:50%;
+    background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.2); z-index:2;
+  }
+  .pin-badge svg{ width:10px; height:10px; }
+  .add-tile .icon-box{
+    background:var(--surface-soft); box-shadow:none; border:1.5px dashed var(--border); color:var(--ink-faint);
+  }
+  .add-tile .icon-box svg{ width:34%; height:34%; color:var(--ink-faint); }
+  .add-tile:hover .icon-box{ border-color:var(--accent); color:var(--accent); }
+
+  /* ===== bottom sheets ===== */
+  .sheet-overlay{
+    position:fixed; inset:0; background:rgba(15,16,24,.45); display:flex; align-items:flex-end; justify-content:center;
+    z-index:300; opacity:0; pointer-events:none; transition:opacity .18s;
+  }
+  .sheet-overlay.open{ opacity:1; pointer-events:all; }
+  .sheet{
+    width:100%; max-width:480px; max-height:88vh;
+    background:var(--surface); border-radius:24px 24px 0 0;
+    display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform .22s ease;
+    box-shadow:0 -12px 30px rgba(0,0,0,.2);
+  }
+  .sheet-overlay.open .sheet{ transform:translateY(0); }
+  .sheet-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px 8px; flex-shrink:0;
+  }
+  .sheet-title{ font-size:17px; font-weight:700; }
+  .sheet-close{
+    width:30px; height:30px; border-radius:50%; border:none; background:var(--surface-soft);
+    color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .sheet-close svg{ width:14px; height:14px; }
+  .sheet-body{ flex:1; overflow-y:auto; padding:8px 18px 24px; }
+
+  .field-label{ font-size:12px; font-weight:700; color:var(--ink-soft); margin:16px 0 7px; }
+  .field-label:first-child{ margin-top:2px; }
+  input[type=text]{
+    width:100%; padding:11px 13px; border-radius:var(--radius-md); border:1px solid var(--border);
+    background:var(--surface-soft); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; outline:none;
+    transition:border-color .15s;
+  }
+  input[type=text]:focus{ border-color:var(--accent); }
+  input[type=text]::placeholder{ color:var(--ink-faint); }
+
+  .toggle-row{ display:flex; gap:8px; }
+  .toggle-btn{
+    flex:1; padding:10px 6px; border-radius:var(--radius-md); border:1px solid var(--border); background:var(--surface-soft);
+    color:var(--ink-soft); font-family:'Inter',sans-serif; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center;
+    transition:all .12s;
+  }
+  .toggle-btn.active{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .source-hint{ font-size:11.5px; color:var(--ink-faint); margin-top:8px; line-height:1.6; }
+  .file-pick-row, .path-row{ display:none; margin-top:8px; }
+  .file-pick-row.show, .path-row.show{ display:block; }
+  .file-pick-btn{
+    width:100%; padding:12px; border-radius:var(--radius-md); border:1.5px dashed var(--border); background:var(--surface-soft);
+    color:var(--ink-soft); font-family:'Inter',sans-serif; font-size:13px; font-weight:600; cursor:pointer; position:relative; text-align:center;
+  }
+  .file-pick-btn input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .attached-name{ font-size:12px; color:var(--accent); margin-top:7px; word-break:break-all; }
+
+  .icon-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  .icon-opt{
+    aspect-ratio:1/1; border-radius:12px; border:1px solid var(--border); background:var(--surface-soft);
+    color:var(--ink-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden;
+  }
+  .icon-opt svg{ width:17px; height:17px; }
+  .icon-opt.selected{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .icon-opt.custom-preview img{ width:100%; height:100%; object-fit:cover; }
+  .custom-icon-btn{
+    margin-top:8px; width:100%; padding:9px; border-radius:var(--radius-md); border:1px solid var(--border); background:var(--surface-soft);
+    color:var(--ink-soft); font-family:'Inter',sans-serif; font-size:12px; font-weight:600; cursor:pointer; position:relative; text-align:center;
+  }
+  .custom-icon-btn input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .custom-icon-btn:hover{ color:var(--accent); border-color:var(--accent); }
+
+  .color-row{ display:flex; gap:9px; flex-wrap:wrap; }
+  .color-opt{
+    width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid transparent;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .color-opt.selected{ border-color:var(--ink); }
+  .color-opt.selected svg{ width:13px; height:13px; color:#fff; }
+
+  .btn-primary{
+    width:100%; padding:13px; border:none; border-radius:var(--radius-md); background:var(--accent); color:var(--accent-ink);
+    font-family:'Inter',sans-serif; font-size:14.5px; font-weight:700; cursor:pointer; margin-top:20px; transition:opacity .12s;
+  }
+  .btn-primary:hover{ opacity:.9; }
+  .btn-danger{
+    width:100%; padding:12px; border-radius:var(--radius-md); border:none; background:var(--danger-bg); color:var(--danger);
+    font-family:'Inter',sans-serif; font-size:13.5px; font-weight:700; cursor:pointer; margin-top:10px;
+  }
+  .btn-danger:hover{ opacity:.85; }
+
+  .menu-list{ display:flex; flex-direction:column; gap:2px; }
+  .menu-item{
+    display:flex; align-items:center; gap:12px; padding:13px 6px; border-radius:12px;
+    background:none; border:none; color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; font-weight:500;
+    cursor:pointer; text-align:left; width:100%; transition:background .12s;
+  }
+  .menu-item:hover{ background:var(--surface-soft); }
+  .menu-item svg{ width:18px; height:18px; color:var(--ink-soft); flex-shrink:0; }
+  .menu-item.danger{ color:var(--danger); }
+  .menu-item.danger svg{ color:var(--danger); }
+  .menu-item.danger:hover{ background:var(--danger-bg); }
+  .menu-file-input{ display:none; }
+  .menu-divider{ height:1px; background:var(--border); margin:6px 0; }
+
+  .switch-row{ display:flex; align-items:center; justify-content:space-between; padding:6px 0; gap:10px; }
+  .switch-row .switch-label{ font-size:13.5px; font-weight:600; }
+  .switch{ position:relative; display:inline-block; width:42px; height:24px; flex-shrink:0; cursor:pointer; }
+  .switch input{ opacity:0; width:0; height:0; position:absolute; }
+  .switch-track{ position:absolute; inset:0; background:var(--border); border-radius:24px; transition:background .15s; }
+  .switch-knob{ position:absolute; height:18px; width:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:left .15s; }
+  .switch input:checked + .switch-track{ background:var(--accent); }
+  .switch input:checked + .switch-track .switch-knob{ left:21px; }
+
+  .confirm-overlay{
+    position:fixed; inset:0; background:rgba(15,16,24,.5); z-index:400;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .18s;
+  }
+  .confirm-overlay.open{ opacity:1; pointer-events:all; }
+  .confirm-box{ width:100%; max-width:320px; background:var(--surface); border-radius:20px; padding:20px; box-shadow:var(--shadow); }
+  .confirm-msg{ font-size:13.5px; color:var(--ink); margin-bottom:18px; line-height:1.6; white-space:pre-line; }
+  .confirm-btns{ display:flex; gap:8px; }
+  .confirm-btns button{
+    flex:1; padding:11px; border:none; border-radius:12px; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:700; cursor:pointer;
+  }
+  .confirm-cancel{ background:var(--surface-soft); color:var(--ink-soft); }
+  .confirm-ok{ background:var(--danger); color:#fff; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--ink); color:var(--bg); padding:11px 20px; border-radius:30px;
+    font-size:13.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:500; white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero">
+      <div class="hero-greet-row">
+        <div class="hero-avatar" id="hero-avatar"></div>
+        <div class="hero-greet-text">
+          <div class="hero-hi" id="hero-hi">Hi, there</div>
+          <div class="hero-sub" id="hero-sub">Good evening</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+            <span class="ti-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg></span>
+            <span class="ti-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span>
+          </button>
+          <button class="icon-btn" onclick="openMenu()" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search apps..." oninput="renderGrid()" />
+      </div>
+      <div class="hero-collapsible" id="hero-collapsible">
+        <div class="hero-heading">Your App Hub Overview</div>
+        <div class="app-sub" id="app-count-sub">0 apps</div>
+
+        <div class="hero-stat-card" id="hero-stat-card"></div>
+
+      </div>
+    </div>
+    <div class="sort-row" id="sort-row"></div>
+  </header>
+
+  <main>
+    <div id="grid-wrap"></div>
+  </main>
+</div>
+
+<!-- Add / Edit App sheet -->
+<div class="sheet-overlay" id="app-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="app-modal-title">Add App</div>
+      <button class="sheet-close" onclick="closeAppModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-label">App name</div>
+      <input type="text" id="f-name" placeholder="e.g. Cashbook" maxlength="30" />
+
+      <div class="field-label">Icon</div>
+      <div class="icon-grid" id="icon-grid"></div>
+      <button type="button" class="custom-icon-btn" id="custom-icon-btn">
+        Upload custom icon image
+        <input type="file" id="custom-icon-input" accept="image/*" />
+      </button>
+
+      <div class="field-label">Color</div>
+      <div class="color-row" id="color-row"></div>
+
+      <div class="field-label">Source</div>
+      <div class="toggle-row" id="source-toggle">
+        <button type="button" class="toggle-btn active" data-source="file" onclick="setSourceType('file')">Upload HTML file</button>
+        <button type="button" class="toggle-btn" data-source="path" onclick="setSourceType('path')">Relative path</button>
+      </div>
+
+      <div class="file-pick-row show" id="file-pick-row">
+        <button type="button" class="file-pick-btn" id="file-pick-btn">
+          Tap to choose .html file
+          <input type="file" id="app-file-input" accept=".html,.htm,text/html" />
+        </button>
+        <div class="attached-name" id="attached-name"></div>
+      </div>
+      <div class="path-row" id="path-row">
+        <input type="text" id="f-path" placeholder="e.g. cashbook.html" />
+        <div class="source-hint">Use this when App Hub and your app files sit together in the same folder — for example after packaging with AppsGeyser. Each app keeps saving its own data exactly as it always has; App Hub only stores a shortcut to it.</div>
+      </div>
+
+      <button class="btn-primary" id="save-app-btn" onclick="saveApp()">Add App</button>
+      <button class="btn-danger" id="delete-app-btn" style="display:none" onclick="deleteAppFromModal()">Delete App</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu sheet -->
+<div class="sheet-overlay" id="menu-overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">Menu</div>
+      <button class="sheet-close" onclick="closeMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="field-label">Your name</div>
+      <input type="text" id="user-name-input" placeholder="Your name" maxlength="24" oninput="onUserNameInput()" />
+      <div class="menu-divider"></div>
+      <div class="switch-row">
+        <span class="switch-label">Usage Analytics</span>
+        <label class="switch">
+          <input type="checkbox" id="analytics-enabled-toggle" onchange="onAnalyticsEnabledToggle()" />
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </label>
+      </div>
+      <div class="source-hint" style="margin:-4px 0 2px">Shows or hides the usage card and its shortcuts in the hero section.</div>
+      <div class="menu-divider"></div>
+      <div class="menu-list">
+        <button class="menu-item" onclick="exportBackupJSON()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export backup (.json)
+        </button>
+        <button class="menu-item" onclick="triggerImportBackup()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import backup (.json)
+        </button>
+        <input type="file" id="import-backup-file" class="menu-file-input" accept="application/json" />
+        <div class="menu-divider"></div>
+        <button class="menu-item danger" onclick="clearAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          Clear all apps
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Analytics source setup sheet -->
+<div class="sheet-overlay" id="analytics-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="analytics-modal-title">Add Analytics</div>
+      <button class="sheet-close" onclick="closeAnalyticsSetupModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="source-hint" style="margin-top:-4px;margin-bottom:14px">Attach the Analytics HTML file so the arrow on the usage card can open it.</div>
+      <div class="field-label" style="margin-top:2px">Source</div>
+      <div class="toggle-row" id="analytics-source-toggle">
+        <button type="button" class="toggle-btn active" data-source="file" onclick="setAnalyticsSourceType('file')">Upload HTML file</button>
+        <button type="button" class="toggle-btn" data-source="path" onclick="setAnalyticsSourceType('path')">Relative path</button>
+      </div>
+
+      <div class="file-pick-row show" id="analytics-file-pick-row">
+        <button type="button" class="file-pick-btn" id="analytics-file-pick-btn">
+          Tap to choose .html file
+          <input type="file" id="analytics-file-input" accept=".html,.htm,text/html" />
+        </button>
+        <div class="attached-name" id="analytics-attached-name"></div>
+      </div>
+      <div class="path-row" id="analytics-path-row">
+        <input type="text" id="analytics-path-input" placeholder="e.g. App_Hub_Analytics.html" />
+        <div class="source-hint">Use this when the Analytics file sits in the same folder as App Hub.</div>
+      </div>
+
+      <button class="btn-primary" onclick="saveAnalyticsSource()">Save</button>
+      <button class="btn-danger" id="analytics-remove-btn" style="display:none" onclick="removeAnalyticsSource()">Remove Analytics Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-msg" id="confirm-msg">Are you sure?</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="resolveConfirm(false)">Cancel</button>
+      <button class="confirm-ok" onclick="resolveConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="tile-menu" id="global-tile-menu">
+  <button type="button" class="tile-menu-item" id="tm-pin-btn" onclick="menuAction('pin')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M8 3h8l-1 6 3 3v2H6v-2l3-3z"/></svg> <span id="tm-pin-label">Pin</span>
+  </button>
+  <button type="button" class="tile-menu-item" onclick="menuAction('edit')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 00-2 2v13a2 2 0 002 2h13a2 2 0 002-2v-6"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg> Edit
+  </button>
+  <button type="button" class="tile-menu-item" onclick="menuAction('version')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Update Version
+  </button>
+  <div class="tile-menu-divider"></div>
+  <button type="button" class="tile-menu-item danger" onclick="menuAction('delete')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Delete
+  </button>
+</div>
+
+<input type="file" id="version-update-file-input" accept=".html,.htm,text/html" style="display:none" />
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------- Icon set (no emoji — inline SVG only) ----------
+  const ICONS = [
+    { key:'apps', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
+    { key:'wallet', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7H5a2 2 0 00-2 2v9a2 2 0 002 2h16v-5"/><path d="M3 7V6a2 2 0 012-2h11v4"/><circle cx="17" cy="13.5" r="1.4"/></svg>' },
+    { key:'book', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>' },
+    { key:'calc', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="15.01"/><line x1="8" y1="19" x2="8" y2="19.01"/><line x1="12" y1="19" x2="12" y2="19.01"/><line x1="16" y1="19" x2="16" y2="19.01"/></svg>' },
+    { key:'wrench', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>' },
+    { key:'doc', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>' },
+    { key:'clock', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>' },
+    { key:'chart', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="20" y1="20" x2="20" y2="15"/></svg>' },
+    { key:'pencil', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 00-2 2v13a2 2 0 002 2h13a2 2 0 002-2v-6"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>' },
+    { key:'folder', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>' },
+    { key:'star', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+    { key:'gauge', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l3.5-5.5"/><path d="M3.5 19a9 9 0 1117 0"/></svg>' }
+  ];
+  function iconSvgFor(key){ const f = ICONS.find(i=>i.key===key); return f ? f.svg : ICONS[0].svg; }
+
+  const COLORS = ['#5B8DEF','#F76E6E','#F7B84B','#3FC98D','#9B6BF2','#3FC1C9','#F2789F','#6C7A89','#E8637A','#57C785'];
+
+  // Turns a flat swatch color into a soft diagonal gradient (light at the
+  // top-left, muted toward the bottom-right) matching the reference tile
+  // design. Custom-uploaded icon images never get this — they render as a
+  // plain fill so the photo shows through undistorted.
+  function shadeColor(hex, percent){
+    const num = parseInt(hex.slice(1), 16);
+    let r = (num >> 16) + Math.round(255 * percent);
+    let g = ((num >> 8) & 0xff) + Math.round(255 * percent);
+    let b = (num & 0xff) + Math.round(255 * percent);
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+    return '#' + (0x1000000 + r*0x10000 + g*0x100 + b).toString(16).slice(1);
+  }
+  function tileGradient(hex){
+    const c = hex || COLORS[0];
+    return `linear-gradient(160deg, ${shadeColor(c,0.28)} 0%, ${c} 55%, ${shadeColor(c,-0.12)} 100%)`;
+  }
+  function tileBackground(a){
+    return a.customIcon ? 'transparent' : tileGradient(a.color || COLORS[0]);
+  }
+  const USER_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M8 3h8l-1 6 3 3v2H6v-2l3-3z"/></svg>';
+  const SORT_OPTIONS = [ {key:'recent', label:'Recently Added'}, {key:'name', label:'Name (A–Z)'}, {key:'most-used', label:'Most Used'} ];
+
+  // ---------- Metadata storage (localStorage, namespaced) ----------
+  const LS_PREFIX = 'appHub_';
+  async function storeGet(key){
+    try{ const raw = localStorage.getItem(LS_PREFIX+key); return raw ? JSON.parse(raw) : null; }
+    catch(e){ return null; }
+  }
+  async function storeSet(key, value){
+    try{ localStorage.setItem(LS_PREFIX+key, JSON.stringify(value)); }
+    catch(e){ toast('Save failed — storage may be full or blocked.'); }
+  }
+  async function storeDelete(key){ try{ localStorage.removeItem(LS_PREFIX+key); }catch(e){} }
+
+  // ---------- Launch log (timestamped open events, for the separate Analytics portal) ----------
+  // Kept independently of the "apps-list" useCount/lastUsed fields so a
+  // detached analytics HTML (added or removed freely) always has real
+  // history to read, with no dependency on that file existing at all.
+  const LAUNCH_LOG_KEY = 'launch-log';
+  const LAUNCH_LOG_MAX = 3000; // bounded so localStorage never grows unbounded
+  async function logLaunch(appId){
+    let log = (await storeGet(LAUNCH_LOG_KEY)) || [];
+    log.push({ id: appId, ts: Date.now() });
+    if(log.length > LAUNCH_LOG_MAX) log = log.slice(log.length - LAUNCH_LOG_MAX);
+    await storeSet(LAUNCH_LOG_KEY, log);
+  }
+
+  // ---------- File blob storage (IndexedDB — for uploaded HTML files) ----------
+  const DB_NAME='appHubFiles', DB_VERSION=1, STORE_NAME='files';
+  function openFilesDB(){
+    return new Promise((resolve,reject)=>{
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = ()=>{ req.result.createObjectStore(STORE_NAME); };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error);
+    });
+  }
+  async function setFileBlob(id, blob){
+    const db = await openFilesDB();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE_NAME,'readwrite');
+      tx.objectStore(STORE_NAME).put(blob, id);
+      tx.oncomplete = ()=>resolve();
+      tx.onerror = ()=>reject(tx.error);
+    });
+  }
+  async function getFileBlob(id){
+    const db = await openFilesDB();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE_NAME,'readonly');
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = ()=>resolve(req.result || null);
+      req.onerror = ()=>reject(req.error);
+    });
+  }
+  async function deleteFileBlob(id){
+    const db = await openFilesDB();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE_NAME,'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = ()=>resolve();
+      tx.onerror = ()=>reject(tx.error);
+    });
+  }
+  function blobToDataURL(blob){
+    return new Promise((resolve,reject)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function dataURLToBlob(dataUrl){
+    const res = await fetch(dataUrl);
+    return await res.blob();
+  }
+
+  // ---------- State ----------
+  let apps = [];
+  let editingAppId = null;
+  let selectedIconKey = 'apps';
+  let selectedCustomIcon = null;
+  let selectedColor = COLORS[0];
+  let pendingFile = null;
+  let sourceType = 'file';
+  let confirmResolver = null;
+  let sortMode = 'recent';
+  let analyticsEnabled = true;
+
+  // ---------- Utils ----------
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 2200);
+  }
+  function genId(){ return 'app_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); }
+
+  // ---------- Theme ----------
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    try{ localStorage.setItem(LS_PREFIX+'theme', t); }catch(e){}
+  }
+  function toggleTheme(){
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  }
+
+  // ---------- Confirm modal ----------
+  function showConfirm(message){
+    document.getElementById('confirm-msg').textContent = message;
+    document.getElementById('confirm-overlay').classList.add('open');
+    return new Promise(resolve => { confirmResolver = resolve; });
+  }
+  function resolveConfirm(result){
+    document.getElementById('confirm-overlay').classList.remove('open');
+    if(confirmResolver){ confirmResolver(result); confirmResolver = null; }
+  }
+
+  // ---------- Greeting (hero) ----------
+  // The name is just an editable default — not a locked-in fact — so this
+  // stays correct if the file is ever shared or reused by someone else.
+  let userName = '';
+  async function loadUserName(){
+    userName = (await storeGet('user-name')) || '';
+    document.getElementById('user-name-input').value = userName;
+    renderGreeting();
+  }
+  function onUserNameInput(){
+    userName = document.getElementById('user-name-input').value.trim();
+    storeSet('user-name', userName);
+    renderGreeting();
+  }
+  function renderGreeting(){
+    document.getElementById('hero-hi').textContent = 'Hi, ' + (userName || 'there');
+    const avatar = document.getElementById('hero-avatar');
+    if(userName) avatar.textContent = userName.charAt(0).toUpperCase();
+    else avatar.innerHTML = USER_SVG;
+    const h = new Date().getHours();
+    document.getElementById('hero-sub').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+
+  // ---------- Hero analytics teaser ----------
+  // The arrow button opens whatever Analytics source is attached below
+  // ('analytics-source' in storage — either an uploaded HTML file, kept in
+  // the same IndexedDB file store as apps under the reserved id
+  // ANALYTICS_FILE_ID, or a relative path). The '+' button is how that
+  // source gets attached/replaced, since without one the arrow has
+  // nothing to open.
+  const ANALYTICS_FILE_ID = '__analytics__';
+  let analyticsSourceType = 'file';
+  let analyticsPendingFile = null;
+
+  async function openAnalyticsPortal(){
+    const src = await storeGet('analytics-source');
+    if(!src){ toast('Add your Analytics file first'); openAnalyticsSetupModal(); return; }
+    if(src.sourceType === 'path'){
+      window.open(src.path, '_blank');
+      return;
+    }
+    try{
+      const blob = await getFileBlob(ANALYTICS_FILE_ID);
+      if(!blob){ toast('Analytics file not found — please re-attach it.'); openAnalyticsSetupModal(); return; }
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    }catch(e){
+      toast('Could not open Analytics.');
+    }
+  }
+
+  function openAnalyticsSetupModal(){
+    storeGet('analytics-source').then(src=>{
+      analyticsPendingFile = null;
+      const type = (src && src.sourceType) || 'file';
+      document.getElementById('analytics-remove-btn').style.display = src ? 'block' : 'none';
+      document.getElementById('analytics-path-input').value = (src && src.sourceType==='path') ? src.path : '';
+      document.getElementById('analytics-attached-name').textContent = (src && src.sourceType==='file')
+        ? ('Attached: ' + (src.fileName||'existing file') + ' — choose a file only to replace it') : '';
+      setAnalyticsSourceType(type);
+      document.getElementById('analytics-modal').classList.add('open');
+    });
+  }
+  function closeAnalyticsSetupModal(){ document.getElementById('analytics-modal').classList.remove('open'); }
+  function setAnalyticsSourceType(type){
+    analyticsSourceType = type;
+    document.querySelectorAll('#analytics-source-toggle .toggle-btn').forEach(b=>b.classList.toggle('active', b.dataset.source===type));
+    document.getElementById('analytics-file-pick-row').classList.toggle('show', type==='file');
+    document.getElementById('analytics-path-row').classList.toggle('show', type==='path');
+  }
+  document.getElementById('analytics-file-input').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    analyticsPendingFile = file;
+    document.getElementById('analytics-attached-name').textContent = 'Attached: ' + file.name;
+  });
+  async function saveAnalyticsSource(){
+    if(analyticsSourceType === 'path'){
+      const path = document.getElementById('analytics-path-input').value.trim();
+      if(!path){ toast('Please enter a relative file name.'); return; }
+      await storeSet('analytics-source', { sourceType:'path', path });
+    } else {
+      const existing = await storeGet('analytics-source');
+      if(!analyticsPendingFile && !(existing && existing.sourceType==='file')){
+        toast('Please choose an .html file.'); return;
+      }
+      if(analyticsPendingFile){
+        await setFileBlob(ANALYTICS_FILE_ID, analyticsPendingFile);
+        await storeSet('analytics-source', { sourceType:'file', fileName:analyticsPendingFile.name });
+      }
+    }
+    closeAnalyticsSetupModal();
+    renderHeroStatCard();
+    toast('Analytics link saved');
+  }
+  async function removeAnalyticsSource(){
+    if(!(await showConfirm('Remove the attached Analytics file?\nThis only removes the shortcut here — nothing else is affected.'))) return;
+    await storeDelete('analytics-source');
+    await deleteFileBlob(ANALYTICS_FILE_ID);
+    closeAnalyticsSetupModal();
+    renderHeroStatCard();
+    toast('Analytics link removed');
+  }
+  document.getElementById('analytics-modal').addEventListener('click', function(e){ if(e.target===this) closeAnalyticsSetupModal(); });
+
+  function onAnalyticsEnabledToggle(){
+    analyticsEnabled = document.getElementById('analytics-enabled-toggle').checked;
+    storeSet('analytics-enabled', analyticsEnabled);
+    renderHeroStatCard();
+  }
+
+  async function renderHeroStatCard(){
+    const el = document.getElementById('hero-stat-card');
+    if(!el) return;
+    if(!analyticsEnabled){ el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = '';
+    const log = (await storeGet('launch-log')) || [];
+    const totalOpens = apps.reduce((s,a)=>s+(a.useCount||0), 0);
+    const ranked = [...apps].filter(a=>(a.useCount||0) > 0).sort((a,b)=>(b.useCount||0)-(a.useCount||0));
+    const top = ranked[0];
+    const maxCount = ranked.length ? (ranked[0].useCount||0) : 1;
+
+    const chartIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="4" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="20" y1="20" x2="20" y2="15"/></svg>';
+    const arrowIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+    const plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    const actionsHtml = `
+      <div class="hsc-actions">
+        <button type="button" class="hsc-action secondary" onclick="openAnalyticsSetupModal()" aria-label="Add analytics file" title="Add Analytics file">${plusIcon}</button>
+        <button type="button" class="hsc-action" onclick="openAnalyticsPortal()" aria-label="View analytics" title="View analytics">${arrowIcon}</button>
+      </div>`;
+
+    if(!totalOpens){
+      el.innerHTML = `
+        <div class="hsc-top">
+          <div class="hsc-icon">${chartIcon}</div>
+          <div class="hsc-main">
+            <div class="hsc-title">Usage Analytics</div>
+            <div class="hsc-empty">Open an app to start tracking usage</div>
+          </div>
+          ${actionsHtml}
+        </div>`;
+      return;
+    }
+
+    el.innerHTML = `
+      <div class="hsc-top">
+        <div class="hsc-icon">${chartIcon}</div>
+        <div class="hsc-main">
+          <div class="hsc-title">${totalOpens.toLocaleString('en-US')} opens</div>
+          <div class="hsc-sub">Most used: ${esc(top ? top.name : '—')}</div>
+        </div>
+        ${actionsHtml}
+      </div>
+      <div class="hsc-top3">
+        ${ranked.slice(0,3).map(a=>`<div class="hsc-mini" title="${esc(a.name)}: ${a.useCount||0} opens"><div class="hsc-mini-fill" style="width:${Math.max(6,Math.round(((a.useCount||0)/maxCount)*100))}%"></div></div>`).join('')}
+      </div>`;
+  }
+
+  // ---------- Init ----------
+  async function init(){
+    applyTheme((await storeGet('theme')) || 'light');
+    await loadUserName();
+    apps = (await storeGet('apps-list')) || [];
+    // Older saved apps won't have these fields yet — fill in safe defaults
+    // without touching anything the user already set.
+    let migrated = false;
+    apps.forEach((a,i)=>{
+      if(typeof a.pinned !== 'boolean'){ a.pinned = false; migrated = true; }
+      if(typeof a.useCount !== 'number'){ a.useCount = 0; migrated = true; }
+      if(typeof a.createdAt !== 'number'){ a.createdAt = Date.now() - (apps.length - i); migrated = true; }
+    });
+    if(migrated) await storeSet('apps-list', apps);
+    sortMode = (await storeGet('sort-mode')) || 'recent';
+    const storedAnalyticsEnabled = await storeGet('analytics-enabled');
+    analyticsEnabled = storedAnalyticsEnabled === null ? true : !!storedAnalyticsEnabled;
+    document.getElementById('analytics-enabled-toggle').checked = analyticsEnabled;
+    renderGrid();
+  }
+
+  function renderSortRow(){
+    const row = document.getElementById('sort-row');
+    if(!apps.length){ row.innerHTML = ''; return; }
+    row.innerHTML = SORT_OPTIONS.map(o=>`
+      <button type="button" class="sort-chip ${sortMode===o.key?'active':''}" onclick="setSortMode('${o.key}')">${o.label}</button>
+    `).join('');
+  }
+  async function setSortMode(mode){
+    sortMode = mode;
+    await storeSet('sort-mode', sortMode);
+    renderSortRow();
+    renderGrid();
+  }
+
+  // ---------- Grid rendering ----------
+  function filteredApps(){
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const list = q ? apps.filter(a=>a.name.toLowerCase().includes(q)) : apps.slice();
+    const cmp = sortMode==='name' ? (a,b)=>a.name.localeCompare(b.name)
+      : sortMode==='most-used' ? (a,b)=>(b.useCount||0)-(a.useCount||0)
+      : (a,b)=>(b.createdAt||0)-(a.createdAt||0);
+    const pinned = list.filter(a=>a.pinned).sort(cmp);
+    const rest = list.filter(a=>!a.pinned).sort(cmp);
+    return [...pinned, ...rest];
+  }
+  function renderGrid(){
+    document.getElementById('app-count-sub').textContent = apps.length + (apps.length===1?' app':' apps');
+    renderSortRow();
+    renderHeroStatCard();
+    const wrap = document.getElementById('grid-wrap');
+    const list = filteredApps();
+    if(!apps.length){
+      wrap.innerHTML = `<div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <p>No apps yet.<br>Tap "Add App" below to get started.</p>
+      </div>`;
+    } else if(!list.length){
+      wrap.innerHTML = `<div class="empty-state"><p>No apps match your search.</p></div>`;
+      return;
+    }
+    const tilesHtml = list.map(a=>`
+      <div class="home-tile" onclick="launchApp('${a.id}')" tabindex="0">
+        ${a.pinned ? `<div class="pin-badge">${PIN_SVG}</div>` : ''}
+        <button type="button" class="tile-kebab-btn" onclick="toggleTileMenu(event,'${a.id}')" title="Options" aria-label="Options">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5" r="2" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="0.6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="0.6"/><circle cx="12" cy="19" r="2" fill="currentColor" stroke="rgba(0,0,0,.55)" stroke-width="0.6"/></svg>
+        </button>
+        <div class="icon-box" style="background:${tileBackground(a)}">${a.customIcon ? `<img src="${a.customIcon}" alt="" />` : iconSvgFor(a.iconKey)}</div>
+        <div class="tile-label">${esc(a.name)}</div>
+      </div>`).join('');
+    const addTileHtml = `
+      <div class="home-tile add-tile" onclick="openAddModal()" tabindex="0">
+        <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="tile-label">Add App</div>
+      </div>`;
+    wrap.innerHTML = `<div class="home-grid">${tilesHtml}${addTileHtml}</div>`;
+  }
+
+  // ---------- Icon / color pickers ----------
+  function renderIconGrid(){
+    const grid = document.getElementById('icon-grid');
+    grid.innerHTML = ICONS.map(ic=>`
+      <button type="button" class="icon-opt ${(!selectedCustomIcon && selectedIconKey===ic.key)?'selected':''}" onclick="pickIcon('${ic.key}')">${ic.svg}</button>
+    `).join('') + (selectedCustomIcon
+      ? `<button type="button" class="icon-opt custom-preview selected"><img src="${selectedCustomIcon}" alt="" /></button>`
+      : '');
+  }
+  function pickIcon(key){
+    selectedIconKey = key;
+    selectedCustomIcon = null;
+    renderIconGrid();
+  }
+  function renderColorRow(){
+    const row = document.getElementById('color-row');
+    row.innerHTML = COLORS.map(c=>`
+      <button type="button" class="color-opt ${selectedColor===c?'selected':''}" style="background:${c}" onclick="pickColor('${c}')">${selectedColor===c?CHECK_SVG:''}</button>
+    `).join('');
+  }
+  function pickColor(c){ selectedColor = c; renderColorRow(); }
+  document.getElementById('custom-icon-input').addEventListener('change', async e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file || !file.type.startsWith('image/')) return;
+    try{
+      selectedCustomIcon = await compressImageToDataURL(file, 128);
+      renderIconGrid();
+    }catch(err){ toast('Could not read that image.'); }
+  });
+  function compressImageToDataURL(file, maxSize){
+    return new Promise((resolve,reject)=>{
+      const reader = new FileReader();
+      reader.onload = e=>{
+        const img = new Image();
+        img.onload = ()=>{
+          let w = img.width, h = img.height;
+          if(w > h){ h = Math.round(h*maxSize/w); w = maxSize; } else { w = Math.round(w*maxSize/h); h = maxSize; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img,0,0,w,h);
+          resolve(canvas.toDataURL('image/png',0.85));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Source type toggle ----------
+  function setSourceType(type){
+    sourceType = type;
+    document.querySelectorAll('#source-toggle .toggle-btn').forEach(b=>b.classList.toggle('active', b.dataset.source===type));
+    document.getElementById('file-pick-row').classList.toggle('show', type==='file');
+    document.getElementById('path-row').classList.toggle('show', type==='path');
+  }
+  document.getElementById('app-file-input').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    pendingFile = file;
+    document.getElementById('attached-name').textContent = 'Attached: ' + file.name;
+  });
+
+  // ---------- Add / Edit modal ----------
+  function openAddModal(){
+    editingAppId = null;
+    pendingFile = null;
+    selectedIconKey = 'apps';
+    selectedCustomIcon = null;
+    selectedColor = COLORS[apps.length % COLORS.length];
+    document.getElementById('app-modal-title').textContent = 'Add App';
+    document.getElementById('save-app-btn').textContent = 'Add App';
+    document.getElementById('delete-app-btn').style.display = 'none';
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-path').value = '';
+    document.getElementById('attached-name').textContent = '';
+    setSourceType('file');
+    renderIconGrid();
+    renderColorRow();
+    document.getElementById('app-modal').classList.add('open');
+  }
+  function openEditModal(id){
+    const a = apps.find(x=>x.id===id);
+    if(!a) return;
+    editingAppId = id;
+    pendingFile = null;
+    selectedIconKey = a.iconKey || 'apps';
+    selectedCustomIcon = a.customIcon || null;
+    selectedColor = a.color || COLORS[0];
+    document.getElementById('app-modal-title').textContent = 'Edit App';
+    document.getElementById('save-app-btn').textContent = 'Save Changes';
+    document.getElementById('delete-app-btn').style.display = 'block';
+    document.getElementById('f-name').value = a.name;
+    document.getElementById('f-path').value = a.sourceType==='path' ? a.path : '';
+    document.getElementById('attached-name').textContent = a.sourceType==='file' ? ('Attached: ' + (a.fileName||'existing file') + ' — choose a file only to replace it') : '';
+    setSourceType(a.sourceType || 'file');
+    renderIconGrid();
+    renderColorRow();
+    document.getElementById('app-modal').classList.add('open');
+  }
+  function closeAppModal(){
+    document.getElementById('app-modal').classList.remove('open');
+    editingAppId = null;
+  }
+
+  async function saveApp(){
+    const name = document.getElementById('f-name').value.trim();
+    if(!name){ toast('Please enter an app name.'); return; }
+
+    let path = '';
+    if(sourceType === 'path'){
+      path = document.getElementById('f-path').value.trim();
+      if(!path){ toast('Please enter a relative file name.'); return; }
+    } else {
+      if(!pendingFile && !editingAppId){ toast('Please choose an .html file.'); return; }
+      if(!pendingFile && editingAppId){
+        const existing = apps.find(x=>x.id===editingAppId);
+        if(!existing || existing.sourceType!=='file'){ toast('Please choose an .html file.'); return; }
+      }
+    }
+
+    if(editingAppId){
+      const a = apps.find(x=>x.id===editingAppId);
+      a.name = name;
+      a.iconKey = selectedIconKey;
+      a.customIcon = selectedCustomIcon;
+      a.color = selectedColor;
+      a.sourceType = sourceType;
+      if(sourceType === 'path'){
+        a.path = path;
+      } else if(pendingFile){
+        a.fileName = pendingFile.name;
+        await setFileBlob(a.id, pendingFile);
+      }
+      await storeSet('apps-list', apps);
+      closeAppModal();
+      renderGrid();
+      toast('App updated');
+    } else {
+      const id = genId();
+      const entry = { id, name, iconKey:selectedIconKey, customIcon:selectedCustomIcon, color:selectedColor, sourceType, pinned:false, useCount:0, createdAt:Date.now() };
+      if(sourceType === 'path'){
+        entry.path = path;
+      } else {
+        entry.fileName = pendingFile.name;
+        await setFileBlob(id, pendingFile);
+      }
+      apps.unshift(entry);
+      await storeSet('apps-list', apps);
+      closeAppModal();
+      renderGrid();
+      toast('App added');
+    }
+  }
+
+  async function deleteAppFromModal(){
+    if(editingAppId) await deleteApp(editingAppId, true);
+  }
+  async function deleteApp(id, fromModal){
+    const a = apps.find(x=>x.id===id);
+    if(!a) return;
+    if(!(await showConfirm('Delete "'+a.name+'"?\nA backup of your app list will be downloaded first.\nThis only removes the shortcut — the app\'s own data is untouched.'))) return;
+    await exportBackupJSON(true);
+    apps = apps.filter(x=>x.id!==id);
+    await storeSet('apps-list', apps);
+    if(a.sourceType==='file') await deleteFileBlob(id);
+    if(fromModal) closeAppModal();
+    renderGrid();
+    toast('App removed. Backup downloaded');
+  }
+
+  // ---------- Tile options menu (kebab: Pin / Edit / Update Version / Delete) ----------
+  // A single shared menu (not one per tile) positioned with JS against the
+  // clicked button's screen coordinates and clamped to the viewport, so it
+  // never overflows off the left/right edge or overlaps a neighboring
+  // tile's own kebab button the way a per-tile absolutely-positioned menu
+  // could for corner tiles.
+  let activeMenuAppId = null;
+  function toggleTileMenu(e, id){
+    e.stopPropagation();
+    const menu = document.getElementById('global-tile-menu');
+    if(activeMenuAppId === id && menu.classList.contains('open')){ closeAllTileMenus(); return; }
+    activeMenuAppId = id;
+    const a = apps.find(x=>x.id===id);
+    document.getElementById('tm-pin-label').textContent = (a && a.pinned) ? 'Unpin' : 'Pin';
+    document.getElementById('tm-pin-btn').classList.toggle('pinned', !!(a && a.pinned));
+
+    menu.classList.add('open');
+    const btnRect = e.currentTarget.getBoundingClientRect();
+    const margin = 10;
+    const menuW = menu.offsetWidth, menuH = menu.offsetHeight;
+    let left = btnRect.right - menuW;
+    left = Math.max(margin, Math.min(left, window.innerWidth - margin - menuW));
+    let top = btnRect.bottom + 6;
+    if(top + menuH > window.innerHeight - margin) top = btnRect.top - menuH - 6;
+    top = Math.max(margin, top);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  }
+  function closeAllTileMenus(){
+    document.getElementById('global-tile-menu').classList.remove('open');
+    activeMenuAppId = null;
+  }
+  function menuAction(action){
+    const id = activeMenuAppId;
+    closeAllTileMenus();
+    if(!id) return;
+    if(action==='pin') togglePin(id);
+    else if(action==='edit') openEditModal(id);
+    else if(action==='version') updateAppVersion(id);
+    else if(action==='delete') deleteApp(id);
+  }
+  document.addEventListener('click', closeAllTileMenus);
+  window.addEventListener('scroll', closeAllTileMenus, true);
+  window.addEventListener('resize', closeAllTileMenus);
+
+  // ---------- Pin ----------
+  async function togglePin(id){
+    const a = apps.find(x=>x.id===id);
+    if(!a) return;
+    a.pinned = !a.pinned;
+    await storeSet('apps-list', apps);
+    renderGrid();
+    toast(a.pinned ? 'Pinned' : 'Unpinned');
+  }
+
+  // ---------- Update Version ----------
+  // Replaces only the HTML file bytes App Hub stores for this app (in its
+  // own IndexedDB file store). The app's own saved data lives separately,
+  // under that app's own namespaced localStorage keys on this shared
+  // origin — swapping the file never touches those keys, so nothing the
+  // old version saved is erased. Path-type apps have no file to swap, so
+  // this opens Edit instead, where the relative path can be updated.
+  let versionUpdateTargetId = null;
+  function updateAppVersion(id){
+    const a = apps.find(x=>x.id===id);
+    if(!a) return;
+    if(a.sourceType === 'path'){ openEditModal(id); return; }
+    versionUpdateTargetId = id;
+    document.getElementById('version-update-file-input').click();
+  }
+  document.getElementById('version-update-file-input').addEventListener('change', async e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    const targetId = versionUpdateTargetId;
+    versionUpdateTargetId = null;
+    if(!file || !targetId) return;
+    const a = apps.find(x=>x.id===targetId);
+    if(!a) return;
+    await setFileBlob(a.id, file);
+    a.fileName = file.name;
+    await storeSet('apps-list', apps);
+    toast('Version updated — saved data untouched ✓');
+  });
+
+  // ---------- Launch ----------
+  async function launchApp(id){
+    const a = apps.find(x=>x.id===id);
+    if(!a) return;
+    a.useCount = (a.useCount||0) + 1;
+    a.lastUsed = Date.now();
+    storeSet('apps-list', apps); // fire-and-forget, don't block opening the app
+    logLaunch(id); // fire-and-forget — records the open for the Analytics portal
+    renderHeroStatCard();
+    if(sortMode==='most-used') renderGrid();
+    if(a.sourceType === 'path'){
+      window.open(a.path, '_blank');
+      return;
+    }
+    try{
+      const blob = await getFileBlob(id);
+      if(!blob){ toast('App file not found — please re-attach it.'); return; }
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    }catch(e){
+      toast('Could not open this app.');
+    }
+  }
+
+  // ---------- Menu ----------
+  function openMenu(){ document.getElementById('menu-overlay').classList.add('open'); }
+  function closeMenu(){ document.getElementById('menu-overlay').classList.remove('open'); }
+
+  // ---------- Backup export / import ----------
+  async function exportBackupJSON(silent){
+    if(!apps.length){ if(!silent) toast('No apps to export.'); return; }
+    const exportedApps = [];
+    for(const a of apps){
+      const entry = { id:a.id, name:a.name, iconKey:a.iconKey, customIcon:a.customIcon||null, color:a.color||COLORS[0], sourceType:a.sourceType, pinned:!!a.pinned, useCount:a.useCount||0, createdAt:a.createdAt||Date.now() };
+      if(a.sourceType==='path'){
+        entry.path = a.path;
+      } else {
+        entry.fileName = a.fileName || '';
+        try{
+          const blob = await getFileBlob(a.id);
+          if(blob) entry.fileDataURL = await blobToDataURL(blob);
+        }catch(e){}
+      }
+      exportedApps.push(entry);
+    }
+    const payload = { exportedAt:new Date().toISOString(), app:'appHubLauncher', version:2, apps:exportedApps };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'app_hub_backup_'+new Date().toISOString().split('T')[0]+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    if(!silent){ closeMenu(); toast('Backup downloaded'); }
+  }
+
+  function triggerImportBackup(){ document.getElementById('import-backup-file').click(); }
+  document.getElementById('import-backup-file').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(ev){
+      try{
+        const parsed = JSON.parse(ev.target.result);
+        const incoming = parsed && Array.isArray(parsed.apps) ? parsed.apps : null;
+        if(!incoming) throw new Error('Not a valid backup file');
+        if(!(await showConfirm('Import '+incoming.length+' app(s)?\nThese will be added as new shortcuts — nothing existing will be changed.'))) return;
+        const existingNames = new Set(apps.map(a=>a.name));
+        for(const src of incoming){
+          if(!src || !src.name || !src.sourceType) continue;
+          let name = src.name, n = 2;
+          while(existingNames.has(name)){ name = src.name + ' (Imported '+n+')'; n++; }
+          existingNames.add(name);
+          const id = genId();
+          const entry = { id, name, iconKey:src.iconKey||'apps', customIcon:src.customIcon||null, color:src.color||COLORS[0], sourceType:src.sourceType, pinned:!!src.pinned, useCount:src.useCount||0, createdAt:src.createdAt||Date.now() };
+          if(src.sourceType==='path'){
+            entry.path = src.path || '';
+          } else {
+            entry.fileName = src.fileName || '';
+            if(src.fileDataURL){
+              try{ const blob = await dataURLToBlob(src.fileDataURL); await setFileBlob(id, blob); }catch(e){}
+            }
+          }
+          apps.push(entry);
+        }
+        await storeSet('apps-list', apps);
+        closeMenu();
+        renderGrid();
+        toast('Backup imported');
+      }catch(err){
+        toast('Could not read that file — is it a valid backup?');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- Clear all ----------
+  async function clearAll(){
+    if(!apps.length){ toast('There is nothing to clear.'); return; }
+    if(!(await showConfirm('Step 1 of 2: Clear ALL apps from App Hub?\nA backup JSON will be downloaded first.\nThis only removes shortcuts — each app\'s own data is untouched.'))) return;
+    await exportBackupJSON(true);
+    if(!(await showConfirm('Final warning: this cannot be undone.\nRemove every app shortcut?'))) return;
+    for(const a of apps){ if(a.sourceType==='file') await deleteFileBlob(a.id); }
+    apps = [];
+    await storeSet('apps-list', apps);
+    closeMenu();
+    renderGrid();
+    toast('All apps cleared. Backup downloaded');
+  }
+
+  // ---------- Overlay click-to-close ----------
+  document.getElementById('app-modal').addEventListener('click', function(e){ if(e.target===this) closeAppModal(); });
+  document.getElementById('menu-overlay').addEventListener('click', function(e){ if(e.target===this) closeMenu(); });
+  document.getElementById('analytics-modal').addEventListener('click', function(e){ if(e.target===this) closeAnalyticsSetupModal(); });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){ closeAppModal(); closeMenu(); closeAnalyticsSetupModal(); }
+  });
+
+  init();
+</script>
+</body>
+</html>
